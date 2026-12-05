@@ -1,0 +1,21 @@
+{
+  "name": "lisources",
+  "version": "0.0.1",
+  "description": "",
+  "license": "ISC",
+  "author": "jihan_hanhan",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "picocolors": "^1.1.1"
+  },
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "js-yaml": "^5.5.0",
+    "moment": "^2.31.0"
+  }
+}
