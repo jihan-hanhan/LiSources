@@ -5,38 +5,71 @@ const log = require("./log")
 
 const LISET = [".liset.yml",".liset.yaml"]
 const THEME_INDEX = "index.js"
+const RELAYS = ["Theme"]
+const NORMAL_RELAYS = {"Theme":"None"}
 
 // 独立walk方法
 // 检查.liset.yml && .liset.yaml
-function walk(root,_path){
+
+function walk(root,_path,relays=[],depth=0,aim_depth=-1,callback){
     var result = []
+    if (depth == aim_depth){
+        callback
+        return result
+    }
     //同步检查文件
     try{
-        var data = fs.readdirSync(_path,{withFileTypes:true})
-        data.forEach(d => {
-            var f = path.join(_path,d.name)
-            //递归遍历
-            if (d.isDirectory()){
-                result.push.apply(result,walk(root,f)) //合并遍历结果 传递root
-            }// 读取配置文件
-            if (d.isFile() && LISET.includes(d.name)){
-                log.info("Found setting at %s",_path)
-                result.push(read_settings(root,f))
+        var dir = fs.readdirSync(_path,{withFileTypes:true})
+        var data = []
+
+        dir.forEach(f => {
+            if (f.isFile() && LISET.includes(f.name)){
+                var settings = read_settings(root,path.join(_path,f.name))
+                // 配置继承
+                RELAYS.forEach(v => {
+                    if(v in settings){
+                        relays[v] = settings[v]
+                    }
+                    else{
+
+                        // if(_path == root){
+                        //     throw new Error(`There is no ${v} in root path ${_path}`)
+                        // }
+                        if(depth == 0){
+                            log.error("There is not %s in first setting %s , using normal : %s",v,_path,NORMAL_RELAYS[v])
+                            relays[v] = NORMAL_RELAYS[v]
+                        }
+
+                        settings[v] = relays[v]  // NOTE:不完善的判断
+                    }
+                })
+                depth += 1 // Notice: 当查找到配置文件时才增加depth
+                // 加入结果
+                result.push(settings)
+            } //判断配置文件
+        })
+
+        dir.forEach(f => {
+            if (f.isDirectory()){
+                var dir_path = path.join(_path,f.name)
+                result.push.apply(result,walk(root,dir_path,relays,depth,aim_depth))
             }
         })
     }catch(err){
         throw err
     }
+    callback
     return result
 }
 
 function read_settings(root,_path){
-    var data = yml.load(fs.readFileSync(_path,"utf-8").toString())
-    //检查
-    if(Object.keys(data).indexOf("Theme") == -1){
-        log.warn("Can not find Theme in %s , Using None",_path)
-        data["Theme"] = "None"
-    }
+    /** @type {Record<string, any>} */
+    var data = yml.load(fs.readFileSync(_path,"utf-8").toString()) || {}
+    //检查(废弃,由继承处理,位于walk中)
+    // if(Object.keys(data).indexOf("Theme") == -1){
+    //     log.warn("Can not find Theme in %s , Using None",_path)
+    //     data["Theme"] = "None"
+    // }
     //组装
     data["FullPath"] = path.resolve(path.dirname(_path))
     data["Path"] = path.relative(root,path.dirname(_path)) //拼接基于source的相对路径,方便dist生成
