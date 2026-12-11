@@ -3,7 +3,7 @@ const pc = require("picocolors")
 const moment = require("moment")
 
 function time(){
-    const time = pc.magenta(moment().format("hh:mm").toString())
+    const time = pc.magenta(moment().format("HH:mm").toString())
     return `[${time}]:`
 }
 function formator(...data){

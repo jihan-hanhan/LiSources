@@ -11,7 +11,7 @@ const NORMAL_RELAYS = {"Theme":"None"}
 // 独立walk方法
 // 检查.liset.yml && .liset.yaml
 
-function walk(root,_path,relays=[],depth=0,aim_depth=-1,callback){
+function walk(root,_path,relays={},depth=0,aim_depth=-1,callback){
     var result = []
     if (depth == aim_depth){
         callback
@@ -124,8 +124,15 @@ function deploy(root="./",sources="./sources",dist="./dist",themes="./themes") {
     data.forEach(d =>{
         //尝试加载theme
         try{
-            const index = require(path.resolve(path.join(themes,d.Theme,THEME_INDEX))) //?
-            var result = index.gen(d) //发送数据 => html
+            var result
+            if(fs.existsSync(path.resolve(path.join(themes,d.Theme)))){ //优先检查Theme
+                const index = require(path.resolve(path.join(themes,d.Theme,THEME_INDEX)))
+                var result = index.gen(d) //发送数据 => html
+            }
+            else{
+                const index = require(`lisources-${d.Theme}`)   //真的会有这个吗
+                var result = index.gen(d) //发送数据 => html
+            }
             
             // 生成dist
             write_html(path.resolve(dist),d.Path,result)

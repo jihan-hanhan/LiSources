@@ -1,7 +1,6 @@
 const init = require("./src/init")
 const deploy = require("./src/deploy")
 const log = require("./src/log")
-const { match } = require("assert")
 
 const VERSION = "0.0.1"
 const LOGO = `
@@ -15,8 +14,8 @@ Version[${VERSION}]
 `
 const HELP = `
 Commands:
-deploy :
-init   :
+deploy : Generate dist
+init   : Initialize div
 `
 
 //不完善的cli
@@ -34,6 +33,7 @@ switch (args[0]){
         log.info(LOGO)
         init.init()
         log.info("BYE!")
+        break;
     default:
         console.log(HELP)
 }

@@ -1,5 +1,6 @@
 const fs = require("fs")
 const path = require("path")
+const log = require("./log")
 
 function init(sources="./sources",dist="./dist",themes="./themes"){
     // Check The Path   
@@ -12,14 +13,8 @@ function check_create_path(_path) {
     try{
         fs.accessSync(_path)
     }catch(err){
-        console.warn("Trying to create %s",path.resolve(_path))
-        fs.mkdir(_path,(err) => {
-            if (err){
-                console.error("Faild in creating %s",path.resolve(_path))
-                throw err
-            }
-        })
-        console.log("Successfully created %s",path.resolve(_path))
+        fs.mkdirSync(_path)
+        log.warn("Created %s",_path)
     }
 }
 function check_path(_path){
