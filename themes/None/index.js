@@ -3,8 +3,8 @@ const fs = require("fs")
 
 function gen(data){
     var example
-    if (fs.existsSync(`./${data.Type}/index.js`)){
-        example = require(`./${data.Type}/index.js`)
+    if (fs.existsSync(path.join(__dirname,data.Type,"index.js"))){
+        example = require(path.join(__dirname,data.Type,"index.js"))
     }
     else{
         example = require("./folder/index.js")//默认回环
